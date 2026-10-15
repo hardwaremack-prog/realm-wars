@@ -4,6 +4,9 @@
 
 ![Realm Wars screenshot](<Realm Wars - screenshot.png>)
 
+![In battle — your army marching across the frontier map](screenshots/gameplay.png)
+*In battle — your army marching across the frontier map*
+
 ## What's in it
 
 - Gather gold and timber, build barracks, farms and watchtowers, train an army and raze the enemy stronghold
