@@ -44,7 +44,8 @@
   #actions{flex:1;display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;padding:8px;}
   .actbtn{background:#2c2210;border:1px solid #6b5427;color:#f0e0b0;padding:8px 10px;border-radius:4px;cursor:pointer;font-size:12px;min-width:110px;text-align:left;transition:background .1s;}
   .actbtn:hover{background:#453518;}
-  .actbtn:disabled{opacity:.35;cursor:not-allowed;}
+  .actbtn.blocked{opacity:.45;cursor:not-allowed;}
+  .actbtn.blocked:hover{background:#2c2210;}
   .actbtn small{display:block;color:#c9a860;font-size:10px;margin-top:2px;}
   #minimapBox{width:150px;border-left:1px solid #3a2c16;padding:6px;}
   #minimap{width:138px;height:100px;background:#0a1206;border:1px solid #5a4526;cursor:pointer;display:block;}
@@ -82,7 +83,9 @@
   .hudbtn:hover{background:#453518;}
   .hudbtn:disabled{opacity:.35;cursor:not-allowed;}
   #raidStat.soon{color:#ff9a6a;}
-  .actbtn.nuke{border-color:#c0552c;}
+  .actbtn.nuke:not(.blocked){border:2px solid #7ed957;background:#26401a;color:#eaffdc;}
+  .actbtn.nuke:not(.blocked) small{color:#b9f29a;}
+  .actbtn.nuke.aiming{border-color:#ffd479;background:#6b4a14;}
   #msgBar{position:absolute;bottom:130px;left:50%;transform:translateX(-50%);background:rgba(15,11,5,.88);border:1px solid #6b5427;color:#ffe2a0;padding:7px 16px;border-radius:5px;font-size:14px;display:none;z-index:6;font-family:'MedievalSharp',cursive;max-width:80vw;text-align:center;pointer-events:none;}
   #howto{position:absolute;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:15;font-family:'MedievalSharp',cursive;color:#e8d8a8;}
   #howto .page{background:linear-gradient(#241b0d,#130e06);border:2px solid #6b5427;border-radius:8px;box-shadow:0 8px 40px #000;width:820px;max-width:94vw;max-height:94vh;overflow-y:auto;box-sizing:border-box;padding:20px 28px;}
@@ -862,7 +865,7 @@ function updateBuildHint(){
 
 // ---------- The ICBM: a finished Watchtower, 1900 gold ----------
 function nukeBlocked(owner){
-  if(state.nuke||state.boom) return 'Wait for the last one to land';
+  if(state.nuke) return 'Wait for the last one to land';
   if(state.gold[owner]<NUKE_GOLD) return 'Needs 1900 gold';
   return null;
 }
@@ -2044,8 +2047,7 @@ function render(){
 // ---------- Panel / HUD ----------
 function refreshPanel(){
   const info=document.getElementById('selInfo');
-  const actions=document.getElementById('actions');
-  actions.innerHTML='';
+  const actions=newActions();
   const me=MY_OWNER();
   if(state.selected.length){
     const counts={};
@@ -2078,8 +2080,9 @@ function refreshPanel(){
     }
     if(BUILDING_DEFS[b.type].isTower && !b.constructing){
       const why=nukeBlocked(me);
-      const nb=actionBtn('☢ Launch ICBM','1900g', ()=>{state.buildMode=null;state.aimTower=b.id;updateBuildHint();}, !!why, why);
-      nb.classList.add('nuke'); actions.appendChild(nb);
+      const aiming=state.aimTower===b.id&&!why;
+      const nb=actionBtn(aiming?'☢ Now click a target':'☢ Launch ICBM',aiming?'click here again to cancel':why?'1900g':'1900g · ready', ()=>{state.buildMode=null;state.aimTower=state.aimTower===b.id?null:b.id;updateBuildHint();}, !!why, why);
+      nb.cls=aiming?'nuke aiming':'nuke'; actions.appendChild(nb);
     }
     if(b.type==='hall'||b.type==='ehall'){
       const wType=myUnitType('worker');
@@ -2103,6 +2106,37 @@ function refreshPanel(){
   } else {
     info.innerHTML='Nothing selected.<br><br>Click a unit or building to see details and orders.';
   }
+  showActions(actions);
+}
+// The action buttons. The panel is refreshed about once a second, so a button that's already on screen is
+// left alone (only what it does is renewed), and it acts when the mouse goes down: no click can get lost
+// because its button was swapped out halfway through.
+let actNow=[], actSig='';
+function newActions(){ const list=[]; list.appendChild=b=>{list.push(b);}; return list; }
+function showActions(list){
+  actNow=list;
+  const sig=JSON.stringify(list.map(b=>[b.label,b.sub,b.blocked,b.cls]));
+  if(sig===actSig) return;
+  actSig=sig;
+  const box=document.getElementById('actions');
+  while(box.children.length>list.length) box.lastChild.remove();
+  while(box.children.length<list.length){
+    const el=document.createElement('button'), i=box.children.length;
+    el.onpointerdown=e=>{ if(e.button===0){ e.preventDefault(); pressAction(i); } };
+    el.onclick=e=>{ if(e.detail===0) pressAction(i); }; // from the keyboard
+    box.appendChild(el);
+  }
+  list.forEach((b,i)=>{
+    const el=box.children[i];
+    el.className='actbtn'+(b.cls?' '+b.cls:'')+(b.blocked?' blocked':'');
+    el.innerHTML=`${b.label}<small>${b.sub}</small>`;
+  });
+}
+function pressAction(i){
+  const b=actNow[i]; if(!b||state.gameOver||state.paused) return;
+  if(b.blocked) report((b.why||'Not enough gold or wood yet')+'.');
+  else b.fn();
+  refreshPanel();
 }
 function trainBarHtml(prog){
   const pct=Math.round(prog*100);
@@ -2127,11 +2161,7 @@ function tickTrainProgress(){
   fill.style.width=Math.round(prog*100)+'%';
 }
 function actionBtn(label,sub,fn,disabled,title){
-  const btn=document.createElement('button');
-  btn.className='actbtn'; btn.disabled=!!disabled;
-  btn.innerHTML=`${label}<small>${sub}${disabled&&title?' · '+title:''}</small>`;
-  btn.onclick=()=>{fn();refreshPanel();};
-  return btn;
+  return {label,sub:sub+(disabled&&title?' · '+title:''),fn,blocked:!!disabled,why:title,cls:''};
 }
 function trainBlockedReason(building,type){
   const d=UNIT_DEFS[type], owner=building.owner;
@@ -2174,7 +2204,7 @@ function frame(now){
     render();
     refreshHud();
     tickTrainProgress();
-    if(Math.floor(state.t*4)%4===0) refreshPanel();
+    if(now-(state.panelAt||0)>200){ state.panelAt=now; refreshPanel(); }
     if(NET.role==='host') hostNetworkTick(dt);
   }
   requestAnimationFrame(frame);
