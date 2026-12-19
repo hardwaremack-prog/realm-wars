@@ -77,6 +77,23 @@
   @keyframes shakeKey{0%{transform:translateX(-50%) translateY(0);}20%{transform:translateX(-50%) translateY(-3px);}40%{transform:translateX(-50%) translateY(3px);}60%{transform:translateX(-50%) translateY(-2px);}80%{transform:translateX(-50%) translateY(2px);}100%{transform:translateX(-50%) translateY(0);}}
   #threatAlert.shake{animation:shakeKey .4s ease;}
   .hidden{display:none!important;}
+  #hud{white-space:nowrap;}
+  .hudbtn{background:#2c2210;border:1px solid #6b5427;color:#f0e0b0;padding:5px 10px;border-radius:4px;cursor:pointer;font-size:13px;font-family:inherit;}
+  .hudbtn:hover{background:#453518;}
+  .hudbtn:disabled{opacity:.35;cursor:not-allowed;}
+  #raidStat.soon{color:#ff9a6a;}
+  .actbtn.nuke{border-color:#c0552c;}
+  #msgBar{position:absolute;bottom:130px;left:50%;transform:translateX(-50%);background:rgba(15,11,5,.88);border:1px solid #6b5427;color:#ffe2a0;padding:7px 16px;border-radius:5px;font-size:14px;display:none;z-index:6;font-family:'MedievalSharp',cursive;max-width:80vw;text-align:center;pointer-events:none;}
+  #howto{position:absolute;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:15;font-family:'MedievalSharp',cursive;color:#e8d8a8;}
+  #howto .page{background:linear-gradient(#241b0d,#130e06);border:2px solid #6b5427;border-radius:8px;box-shadow:0 8px 40px #000;width:820px;max-width:94vw;max-height:94vh;overflow-y:auto;box-sizing:border-box;padding:20px 28px;}
+  #howto h2{font-family:'Cinzel',serif;color:#ffdf8f;margin:0 0 4px;font-size:25px;letter-spacing:1px;}
+  #howto .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 30px;}
+  #howto h3{color:#ffd479;font-size:16px;margin:13px 0 3px;border-bottom:1px solid #4a3a20;padding-bottom:3px;}
+  #howto p{margin:4px 0;font-size:14px;line-height:1.4;}
+  #howto b{color:#fff0c8;}
+  #howto .go{display:block;margin:16px auto 0;font-family:'Cinzel',serif;background:linear-gradient(#7a5a24,#4a3510);border:2px solid #d9ae5c;color:#fff3d6;padding:11px 32px;font-size:16px;border-radius:6px;cursor:pointer;}
+  @media(max-width:700px){#howto .cols{grid-template-columns:1fr;}}
+  @media(max-width:1050px){#hud{gap:11px;padding:0 8px;font-size:13px;}.hudbtn{padding:4px 6px;font-size:12px;}.hudbtn .tx{display:none;}}
 </style>
 </head>
 <body>
@@ -86,7 +103,12 @@
     <div class="stat"><span class="swatch" style="background:#e0b93c"></span><span id="goldStat">150</span></div>
     <div class="stat"><span class="swatch" style="background:#7a9e4a"></span><span id="woodStat">100</span></div>
     <div class="stat"><span class="swatch" style="background:#c98a4a"></span>Pop <span id="popStat">3/6</span></div>
+    <div class="stat" id="raidStat"></div>
+    <div class="stat" title="Foes slain (a building counts as 3)">⚔ <span id="killStat">0</span></div>
     <div class="stat" id="clock">0:00</div>
+    <button class="hudbtn" id="howBtn" title="How to play">❔<span class="tx"> How to play</span></button>
+    <button class="hudbtn" id="saveBtn" title="Save game">💾<span class="tx"> Save</span></button>
+    <button class="hudbtn" id="loadBtn" title="Load game">📂<span class="tx"> Load</span></button>
     <div class="stat" id="muteBtn" title="Toggle music/sound">🔊</div>
   </div>
   <div id="panel">
@@ -94,13 +116,31 @@
     <div id="actions"></div>
     <div id="minimapBox"><canvas id="minimap" width="138" height="100"></canvas></div>
   </div>
-  <div id="help">
-    <b>Aldenmoor Legion vs. the Skarn Clan</b><br>
-    Left-click / drag: select · Right-click: move / attack<br>
-    WASD or Arrows: scroll map · Esc: cancel build<br>
-    Gather gold &amp; timber, train an army, raze the enemy stronghold to win.<br>
-    In multiplayer: the host plays the Legion, the guest plays the Clan.
-  </div>
+  <div id="msgBar"></div>
+  <div id="howto"><div class="page">
+    <h2>Realmshold: how to play</h2>
+    <p><b>The goal:</b> destroy every Skarn Lair (far right of the map) before they destroy your Keep (far left).</p>
+    <div class="cols"><div>
+      <h3>Giving orders</h3>
+      <p>Click one of your people to pick it, or <b>drag a box</b> around several.</p>
+      <p>Then <b>click where to go</b>: open ground to walk, gold or a tree to gather (workers only), an enemy to attack. Right-click does the same.</p>
+      <p>Scroll with <b>WASD</b> or the <b>arrow keys</b>, or click the little map.</p>
+      <h3>Getting stronger</h3>
+      <p>Click your <b>Keep</b> to train Peasants. They start gathering by themselves.</p>
+      <p>Click your <b>Barracks</b> to train Swordsmen and Archers. From Round 2, Champions too.</p>
+      <p>Pick a Peasant to build a <b>Farm</b> (room for 4 more people), <b>Barracks</b> or <b>Watchtower</b> (shoots by itself).</p>
+    </div><div>
+      <h3>Watch out</h3>
+      <p>The top bar counts down to the next <b>Skarn raid</b>. Each one is bigger.</p>
+      <p>Wild <b>ogres</b> wander in now and then and attack both sides.</p>
+      <p>Keeps and Lairs are <b>shielded for the first 5 minutes</b>. Nothing hurts them until the dome drops.</p>
+      <h3>The ICBM</h3>
+      <p>Click a finished Watchtower, press <b>Launch ICBM</b> (1900 gold), aim, and click. It flattens everything near the blast, <b>yours included</b>.</p>
+      <h3>Keys</h3>
+      <p><b>Esc</b> cancel or let go · <b>H</b> find your Keep<br><b>C</b> +1000 gold and +1000 wood (against the computer only)</p>
+    </div></div>
+    <button class="go" id="howGo">Click here or press a key to play</button>
+  </div></div>
   <div id="buildHint">Click a spot on the ground to place the building (Esc to cancel)</div>
   <div id="threatAlert">⚠ Enemy forces approaching your Keep!</div>
   <div id="overlay">
@@ -126,9 +166,17 @@
     <div id="mpStatus" class="netStatus" style="margin-bottom:4px;"></div>
     <div id="modeChoice">
       <button id="spBtn">⚔ Singleplayer vs AI</button>
+      <button id="loadStartBtn" class="hidden">📂 Load Saved Game</button>
       <button id="hostBtn">🖧 Host a Multiplayer Game</button>
       <button id="joinBtn">🔗 Join a Multiplayer Game</button>
       <button id="scoresBtn">🏆 High Scores</button>
+    </div>
+    <div id="diffChoice" class="hidden" style="display:flex;flex-direction:column;gap:12px;align-items:center;">
+      <p style="margin:0;opacity:1;font-size:17px;">How tough should the Skarn Clan be?</p>
+      <button data-level="0" style="min-width:280px;font-size:15px;padding:12px;">Easy</button>
+      <button data-level="1" style="min-width:280px;font-size:15px;padding:12px;">Medium</button>
+      <button data-level="2" style="min-width:280px;font-size:15px;padding:12px;">Hard</button>
+      <div class="backLink" id="diffBack">← back</div>
     </div>
     <div id="scoresBrowse" class="netbox hidden">
       <div class="boardTitle">Local High Scores</div>
@@ -434,6 +482,17 @@ const Audio={
     });
   },
   death(){ this._play('drum',t=>this.drum.triggerAttackRelease('G1','8n',t)); },
+  launch(){ this._play('whoosh',t=>{ this._boomers(); this.whoosh.triggerAttackRelease(2.2,t); }); },
+  boom(){ this._play('rumble',t=>{ this._boomers(); this.rumble.triggerAttackRelease(0.6,t); this.boomDrum.triggerAttackRelease('C1','1n',t); }); },
+  _boomers(){
+    if(this.rumble) return;
+    this.rumble=new Tone.NoiseSynth({noise:{type:'brown'},envelope:{attack:0.01,decay:3.2,sustain:0.05,release:2}}).toDestination();
+    this.rumble.volume.value=2;
+    this.whoosh=new Tone.NoiseSynth({noise:{type:'pink'},envelope:{attack:0.7,decay:1.6,sustain:0.1,release:1.2}}).toDestination();
+    this.whoosh.volume.value=-14;
+    this.boomDrum=new Tone.MembraneSynth({octaves:5,pitchDecay:0.35}).toDestination();
+    this.boomDrum.volume.value=-4;
+  },
   victory(){
     this._play('pluck',t=>{
       ['C4','E4','G4','C5'].forEach((n,i)=>{ this.pluck.triggerAttackRelease(n,'4n',t+i*0.18); });
@@ -458,7 +517,8 @@ const UNIT_DEFS={
   emelee:{hp:95,dmg:10,range:18,speed:68,cooldown:0.9,radius:10,cost:{gold:60,wood:20},pop:1,label:"Brute"},
   eranged:{hp:45,dmg:6,range:105,speed:64,cooldown:1.3,radius:9,cost:{gold:50,wood:35},pop:1,label:"Slinger"},
   champion:{hp:150,dmg:17,range:20,speed:68,cooldown:0.8,radius:11,cost:{gold:130,wood:45},pop:2,label:"Champion"},
-  warlord:{hp:165,dmg:19,range:20,speed:66,cooldown:0.8,radius:11,cost:{gold:130,wood:45},pop:2,label:"Warlord"}
+  warlord:{hp:165,dmg:19,range:20,speed:66,cooldown:0.8,radius:11,cost:{gold:130,wood:45},pop:2,label:"Warlord"},
+  ogre:{hp:160,dmg:14,range:20,speed:52,cooldown:1.1,radius:15,cost:{gold:0,wood:0},pop:0,label:"Ogre"} // the wild ones: owner 'wild', they fight everybody
 };
 const BUILDING_DEFS={
   hall:{hp:1000,w:64,h:52,label:"Keep",popAdd:6},
@@ -471,6 +531,15 @@ const BUILDING_DEFS={
   etower:{hp:280,w:30,h:30,cost:{gold:60,wood:70},buildTime:12,label:"Bone Spire",popAdd:0,isTower:true,dmg:9,range:140,cooldown:0.9}
 };
 
+// ---------- The Skarn by difficulty (easy, medium, hard), raids, ogres, the ICBM ----------
+const LEVELS=[
+  {name:'Easy',  gold:150,wood:80, firstRaid:270,raidEvery:150,raidCut:40,gift:1,army:10,ogres:240},
+  {name:'Medium',gold:300,wood:150,firstRaid:180,raidEvery:110,raidCut:50,gift:2,army:16,ogres:190},
+  {name:'Hard',  gold:500,wood:250,firstRaid:120,raidEvery:85, raidCut:50,gift:4,army:24,ogres:150}
+];
+const NUKE_GOLD=1900, NUKE_R=130, NUKE_FLY=7, NUKE_CLOUD=7; // seconds in the air, seconds of cloud
+const isWorkerType=t=>t==='worker'||t==='eworker';
+
 // ---------- State ----------
 const state={
   units:[], buildings:[], nodes:[], projectiles:[], particles:[],
@@ -479,8 +548,35 @@ const state={
   selected:[], selectedBuilding:null,
   buildMode:null, // 'farm'|'barracks' for player
   drag:null, gameOver:false, t:0, aiTimer:0, aiWave:1, aiArmyThreshold:4,
-  keys:{}, started:false, round:1
+  keys:{}, started:false, round:1,
+  level:1, paused:false, kills:{player:0,enemy:0},
+  raidAt:180, wave:0, wildAt:200, wildN:0, aiBeat:0,
+  nuke:null, boom:null, scorch:[], aimTower:null, mouse:{x:0,y:0}
 };
+// Everything a new match (or the next round) starts from.
+function resetMatch(){
+  const L=LEVELS[state.level], solo=NET.role===null;
+  state.units=[]; state.buildings=[]; state.nodes=[]; state.projectiles=[]; state.particles=[];
+  state.gold={player:200,enemy:solo?L.gold:200}; state.wood={player:100,enemy:solo?L.wood:100}; state.popCap={player:6,enemy:6};
+  state.selected=[]; state.selectedBuilding=null; state.buildMode=null; state.drag=null;
+  state.gameOver=false; state.t=0; state.aiTimer=0; state.aiBeat=0; state.lastAlertT=-999;
+  state.raidAt=L.firstRaid; state.wave=0; state.wildAt=150+Math.random()*90; state.wildN=0;
+  state.nuke=null; state.boom=null; state.scorch=[]; state.aimTower=null;
+  if(state.round===1) state.kills={player:0,enemy:0};
+  idCounter=1;
+}
+// A line of news above the bottom panel.
+function report(msg){
+  const el=document.getElementById('msgBar');
+  el.textContent=msg; el.style.display='block';
+  clearTimeout(report._t); report._t=setTimeout(()=>{el.style.display='none';},4200);
+}
+// News about one side: shown only to whoever plays it (the guest hears theirs with the next snapshot).
+function tell(owner,msg){
+  if(owner===MY_OWNER()) report(msg);
+  else if(NET.role==='host') state.mail={n:((state.mail&&state.mail.n)||0)+1,msg};
+}
+function tellAll(msg){ report(msg); if(NET.role==='host') state.mail={n:((state.mail&&state.mail.n)||0)+1,msg}; }
 
 function makeUnit(type,owner,x,y){
   const d=UNIT_DEFS[type];
@@ -527,10 +623,16 @@ function setupWorld(round){
   for(let i=0;i<3;i++) makeUnit('worker','player',260+i*26,820);
   for(let i=0;i<3;i++) makeUnit('eworker','enemy',WORLD_W-260-i*26,WORLD_H-740);
 
-  makeNode('gold',360,700,1000);
-  makeNode('gold',180,920,1000);
-  makeNode('gold',WORLD_W-360,WORLD_H-700,1000);
-  makeNode('gold',WORLD_W-180,WORLD_H-920,1000);
+  // Both sides begin with a barracks and a farm standing, so you can train soldiers right away.
+  makeBuilding('barracks','player',250,585);
+  makeBuilding('farm','player',330,890);
+  makeBuilding('ebarracks','enemy',WORLD_W-250,WORLD_H-585);
+  makeBuilding('efarm','enemy',WORLD_W-330,WORLD_H-890);
+
+  makeNode('gold',360,700,1500);
+  makeNode('gold',180,920,1500);
+  makeNode('gold',WORLD_W-360,WORLD_H-700,1500);
+  makeNode('gold',WORLD_W-180,WORLD_H-920,1500);
 
   const treeSpotsP=[[130,650],[100,700],[150,730],[90,760],[130,800],[70,820]];
   treeSpotsP.forEach(p=>makeNode('wood',p[0],p[1],320));
@@ -578,9 +680,27 @@ function setupWorld(round){
 }
 
 // ---------- Input ----------
-window.addEventListener('keydown',e=>{state.keys[e.key.toLowerCase()]=true;
-  if(e.key==='Escape'){state.buildMode=null; updateBuildHint();}
+window.addEventListener('keydown',e=>{
+  if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName||'')) return; // typing a code or initials, not playing
+  if(howtoOpen()){ if(!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey){ e.preventDefault(); showHowto(false); } return; }
+  if(e.ctrlKey||e.altKey||e.metaKey) return;
+  const k=e.key.toLowerCase();
+  state.keys[k]=true;
+  if(!state.started||state.gameOver) return;
+  if(k==='escape'){
+    if(state.aimTower||state.buildMode){ state.aimTower=null; state.buildMode=null; updateBuildHint(); }
+    else clearSelection();
+    refreshPanel();
+  } else if(k==='h'&&!e.repeat){
+    const hall=ownerHalls(MY_OWNER())[0];
+    if(hall){ clearSelection(); state.selectedBuilding=hall; centerOn(hall); refreshPanel(); }
+  } else if(k==='c'&&!e.repeat){
+    if(NET.role!==null) report('No free gold against a real person!');
+    else { state.gold.player+=1000; state.wood.player+=1000; report('+1000 gold, +1000 wood'); Audio.deposit(); refreshPanel(); }
+  }
 });
+window.addEventListener('blur',()=>{state.keys={};});
+function centerOn(p){ camera.x=clamp(p.x-VW/2,0,WORLD_W-VW); camera.y=clamp(p.y-VH/2,0,WORLD_H-VH); }
 window.addEventListener('keyup',e=>{state.keys[e.key.toLowerCase()]=false;});
 
 function toWorld(mx,my){return {x:mx+camera.x,y:my+camera.y};}
@@ -589,7 +709,10 @@ canvas.addEventListener('mousedown',e=>{
   const rect=canvas.getBoundingClientRect();
   const mx=e.clientX-rect.left, my=e.clientY-rect.top;
   const w=toWorld(mx,my);
+  state.mouse={x:mx,y:my};
+  if(state.gameOver||state.paused) return;
   if(e.button===0){
+    if(state.aimTower){ launchFrom(state.aimTower,w.x,w.y); return; }
     if(state.buildMode){
       tryPlaceBuilding(w.x,w.y);
       return;
@@ -601,8 +724,9 @@ canvas.addEventListener('mousedown',e=>{
 });
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('mousemove',e=>{
+  const rect=canvas.getBoundingClientRect();
+  state.mouse={x:e.clientX-rect.left,y:e.clientY-rect.top};
   if(state.drag){
-    const rect=canvas.getBoundingClientRect();
     state.drag.x1=e.clientX-rect.left; state.drag.y1=e.clientY-rect.top;
   }
 });
@@ -612,16 +736,19 @@ canvas.addEventListener('mouseup',e=>{
   const small=Math.abs(d.x1-d.x0)<5 && Math.abs(d.y1-d.y0)<5;
   const wx0=Math.min(d.x0,d.x1)+camera.x, wx1=Math.max(d.x0,d.x1)+camera.x;
   const wy0=Math.min(d.y0,d.y1)+camera.y, wy1=Math.max(d.y0,d.y1)+camera.y;
-  clearSelection();
   if(small){
     const w=toWorld(d.x1,d.y1);
     const clicked=pickEntityAt(w);
+    // With some picked, a plain click gives the order (same as a right-click) unless it's on one of yours.
+    if(state.selected.length && !(clicked && clicked.obj.owner===MY_OWNER())){ issueOrder(w); refreshPanel(); return; }
+    clearSelection();
     if(clicked){
       if(clicked.kind==='unit' && clicked.obj.owner===MY_OWNER()){ clicked.obj.selected=true; state.selected=[clicked.obj]; Audio.click(); }
       else if(clicked.kind==='building' && clicked.obj.owner===MY_OWNER()){ state.selectedBuilding=clicked.obj; Audio.click(); }
       else if(clicked.kind==='unit'||clicked.kind==='building'){ state.selectedBuilding={info:clicked.obj,readonly:true}; }
     }
   } else {
+    clearSelection();
     const inBox=state.units.filter(u=>u.owner===MY_OWNER()&&u.x>=wx0&&u.x<=wx1&&u.y>=wy0&&u.y<=wy1);
     if(inBox.length){ inBox.forEach(u=>u.selected=true); state.selected=inBox; }
   }
@@ -649,10 +776,15 @@ function pickEntityAt(w){
   return null;
 }
 function handleRightClick(w){
+  if(state.aimTower){ state.aimTower=null; updateBuildHint(); report('Launch called off.'); return; }
   if(state.buildMode){ state.buildMode=null; updateBuildHint(); return; }
+  issueOrder(w);
+}
+function issueOrder(w){
   if(!state.selected.length) return;
+  pingAt(w);
   const target=pickEntityAt(w);
-  if(target && (target.kind==='unit'||target.kind==='building') && target.obj.owner===OPP_OWNER()){
+  if(target && (target.kind==='unit'||target.kind==='building') && target.obj.owner!==MY_OWNER()){
     if(NET.role==='guest') NET.sendCommand({t:'order',unitIds:state.selected.map(u=>u.id),kind:'attack',targetId:target.obj.id});
     else state.selected.forEach(u=>{u.order={type:'attack'}; u.targetId=target.obj.id; u.gatherNodeId=null;});
     Audio.click();
@@ -661,7 +793,7 @@ function handleRightClick(w){
   // Only treat this as a "go gather" command when EVERY selected unit is a worker —
   // otherwise a mixed selection near resources would silently drop the order for soldiers.
   const allWorkers=state.selected.every(u=>u.type===myUnitType('worker'));
-  const node=allWorkers ? state.nodes.find(n=>dist(n,w)<=n.radius+4) : null;
+  const node=allWorkers ? state.nodes.find(n=>n.amount>0&&dist(n,w)<=n.radius+4) : null;
   if(node){
     if(NET.role==='guest') NET.sendCommand({t:'order',unitIds:state.selected.map(u=>u.id),kind:'gather',nodeId:node.id});
     else state.selected.forEach(u=>{ u.order={type:'gather'}; u.gatherNodeId=node.id; u.carrying=null; u.targetId=null; });
@@ -683,6 +815,7 @@ function handleRightClick(w){
   if(NET.role==='guest') NET.sendCommand({t:'moveMulti',dests});
   Audio.click();
 }
+function pingAt(w){ state.ping={x:w.x,y:w.y,t:0}; }
 function haltSelected(){
   if(NET.role==='guest'){ NET.sendCommand({t:'halt',unitIds:state.selected.map(u=>u.id)}); return; }
   state.selected.forEach(u=>{ u.order=null; u.dest=null; u.targetId=null; u.gatherNodeId=null; });
@@ -706,9 +839,8 @@ function commandGather(type){
 function tryPlaceBuilding(x,y){
   const owner=MY_OWNER();
   const def=BUILDING_DEFS[state.buildMode];
-  if(state.gold[owner]<def.cost.gold||state.wood[owner]<def.cost.wood){ state.buildMode=null; updateBuildHint(); return; }
-  const overlap=state.buildings.some(b=>Math.abs(b.x-x)<70&&Math.abs(b.y-y)<60) || state.nodes.some(n=>dist(n,{x,y})<n.radius+40);
-  if(overlap) return;
+  if(state.gold[owner]<def.cost.gold||state.wood[owner]<def.cost.wood){ state.buildMode=null; updateBuildHint(); report('Not enough gold or wood yet.'); return; }
+  if(spotTaken(x,y)){ report('Not there. It needs clear ground.'); return; }
   if(NET.role==='guest'){
     NET.sendCommand({t:'build',buildingType:state.buildMode,x,y});
   } else {
@@ -718,16 +850,61 @@ function tryPlaceBuilding(x,y){
   Audio.click();
   state.buildMode=null; updateBuildHint();
 }
-function updateBuildHint(){
-  document.getElementById('buildHint').style.display=state.buildMode?'block':'none';
+function spotTaken(x,y){
+  return x<40||y<50||x>WORLD_W-40||y>WORLD_H-40 ||
+    state.buildings.some(b=>Math.abs(b.x-x)<70&&Math.abs(b.y-y)<60) || state.nodes.some(n=>dist(n,{x,y})<n.radius+40);
 }
+function updateBuildHint(){
+  const el=document.getElementById('buildHint');
+  el.textContent=state.aimTower?'☢ Aim the crosshair and click to fire (Esc to cancel)':'Click a spot on the ground to place the building (Esc to cancel)';
+  el.style.display=(state.buildMode||state.aimTower)?'block':'none';
+}
+
+// ---------- The ICBM: a finished Watchtower, 1900 gold ----------
+function nukeBlocked(owner){
+  if(state.nuke||state.boom) return 'Wait for the last one to land';
+  if(state.gold[owner]<NUKE_GOLD) return 'Needs 1900 gold';
+  return null;
+}
+function launchFrom(towerId,x,y){
+  state.aimTower=null; updateBuildHint();
+  if(NET.role==='guest'){ NET.sendCommand({t:'nuke',towerId,x,y}); return; }
+  doLaunch(MY_OWNER(),towerId,x,y);
+  refreshPanel();
+}
+function doLaunch(owner,towerId,x,y){
+  const t=state.buildings.find(b=>b.id===towerId&&b.owner===owner&&BUILDING_DEFS[b.type].isTower&&!b.constructing);
+  if(!t||nukeBlocked(owner)){ tell(owner,'The launch was called off.'); return; }
+  x=clamp(+x||0,0,WORLD_W); y=clamp(+y||0,0,WORLD_H);
+  state.gold[owner]-=NUKE_GOLD;
+  state.nuke={x0:t.x,y0:t.y-t.h/2-34,x1:x,y1:y,t:0,owner};
+  tell(owner,'ICBM away!');
+  tell(owner==='player'?'enemy':'player','☢ An ICBM is in the air. Scatter!');
+  Audio.launch();
+}
+function detonate(){
+  const n=state.nuke; state.nuke=null;
+  state.boom={x:n.x1,y:n.y1,t:0};
+  state.scorch.push({x:n.x1,y:n.y1}); if(state.scorch.length>12) state.scorch.shift();
+  state.units.filter(u=>dist(u,state.boom)<=NUKE_R).forEach(destroy);
+  state.buildings.filter(b=>dist(b,state.boom)<=NUKE_R+Math.max(b.w,b.h)/2).forEach(b=>{
+    if(isShielded(b)) return;
+    b.hp-=830;                       // most go; a full-health Keep or Lair is left standing, badly hurt
+    if(b.constructing||b.hp<=0) destroy(b);
+  });
+  state.nodes=state.nodes.filter(o=>o.type!=='wood'||dist(o,state.boom)>NUKE_R);
+  tell(n.owner,'Direct hit!');
+  Audio.boom();
+}
+// The missile's place along its high arc, f from 0 to 1.
+function nukeAt(n,f){ return {x:n.x0+(n.x1-n.x0)*f, y:n.y0+(n.y1-n.y0)*f-320*4*f*(1-f)}; }
 
 // ---------- Training ----------
 function tryTrain(building,type){
   const d=UNIT_DEFS[type];
   const owner=building.owner;
   if(state.gold[owner]<d.cost.gold||state.wood[owner]<d.cost.wood) return false;
-  if(popUsed(owner)+queuedPop(building)>=state.popCap[owner]) return false;
+  if(popUsed(owner)+queuedPop(building)>=state.popCap[owner]){ tell(owner,'No room for more people. Build a farm.'); return false; }
   state.gold[owner]-=d.cost.gold; state.wood[owner]-=d.cost.wood;
   building.trainQueue.push(type);
   if(owner==='player' || NET.role==='host') Audio.train();
@@ -761,12 +938,13 @@ function applyRemoteCommand(msg){
     const pool=state.nodes.filter(n=>n.type===msg.resourceType && n.amount>0);
     msg.unitIds.map(id=>state.units.find(u=>u.id===id)).filter(u=>u && u.owner===owner)
       .forEach(u=>{ const node=nearest(pool,u); if(node){ u.order={type:'gather'}; u.gatherNodeId=node.id; u.carrying=null; u.targetId=null; } });
+  } else if(msg.t==='nuke'){
+    doLaunch(owner,msg.towerId,msg.x,msg.y);
   } else if(msg.t==='build'){
     const def=BUILDING_DEFS[msg.buildingType];
     if(!def) return;
     if(state.gold[owner]<def.cost.gold||state.wood[owner]<def.cost.wood) return;
-    const overlap=state.buildings.some(b=>Math.abs(b.x-msg.x)<70&&Math.abs(b.y-msg.y)<60) || state.nodes.some(n=>dist(n,{x:msg.x,y:msg.y})<n.radius+40);
-    if(overlap) return;
+    if(spotTaken(msg.x,msg.y)) return;
     state.gold[owner]-=def.cost.gold; state.wood[owner]-=def.cost.wood;
     makeBuilding(msg.buildingType,owner,msg.x,msg.y,true);
   }
@@ -777,7 +955,7 @@ function updateBuildingLogic(b,dt){
     b.buildProg+=dt;
     const full=BUILDING_DEFS[b.type].hp;
     b.hp=Math.max(1,Math.round(full*Math.min(1,0.15+0.85*(b.buildProg/b.buildTime))));
-    if(b.buildProg>=b.buildTime){ b.constructing=false; b.hp=full; if(b.owner==='player' || NET.role==='host') Audio.buildDone(); }
+    if(b.buildProg>=b.buildTime){ b.constructing=false; b.hp=full; if(b.owner!=='enemy'||NET.role!==null) tell(b.owner,BUILDING_DEFS[b.type].label+' finished.'); if(b.owner==='player' || NET.role==='host') Audio.buildDone(); }
     return;
   }
   if(b.trainQueue.length){
@@ -786,7 +964,8 @@ function updateBuildingLogic(b,dt){
       b.trainTimer=0;
       const type=b.trainQueue.shift();
       const spot={x:b.x+ (Math.random()*40-20), y:b.y+b.h/2+18+Math.random()*10};
-      makeUnit(type,b.owner,spot.x,spot.y);
+      const nu=makeUnit(type,b.owner,spot.x,spot.y);
+      if(isWorkerType(type)) sendToWork(nu,b.owner==='enemy'&&NET.role===null?null:(nu.id%2?'gold':'wood'));
       if(b.owner==='player' || NET.role==='host') Audio.buildDone();
     }
   }
@@ -796,8 +975,9 @@ function updateBuildingLogic(b,dt){
     const foe=nearestEnemyUnitWithin(b,def.range);
     if(foe && b.towerCd<=0){
       b.towerCd=def.cooldown;
-      dealDamage({dmg:def.dmg,owner:b.owner,x:b.x,y:b.y},foe);
-      spawnProjectile({x:b.x,y:b.y,owner:b.owner},foe);
+      dealDamage({dmg:def.dmg,owner:b.owner,x:b.x,y:b.y,isTower:true},foe);
+      const top={x:b.x,y:b.y-b.h/2-30,owner:b.owner};
+      spawnProjectile(top,foe,'bullet'); spawnProjectile({...top,x:b.x+5},{x:foe.x+4,y:foe.y-4},'bullet',0.07);
     }
   }
 }
@@ -827,7 +1007,7 @@ function updateUnit(u,dt){
   u.swingT=Math.max(0,(u.swingT||0)-dt*3.2);
   u.isGathering=false;
   // auto-aggro if idle near base
-  if(!u.order && u.type!=='worker' && u.type!=='eworker'){
+  if(!u.order && !isWorkerType(u.type)){
     const foe=nearestEnemyWithin(u,140);
     if(foe){ u.order={type:'attack'}; u.targetId=foe.id; }
   }
@@ -848,7 +1028,7 @@ function updateUnit(u,dt){
         u.cdTimer=u.cooldown;
         u.swingT=1;
         dealDamage(u,target);
-        if(u.range>40) spawnProjectile(u,target); else Audio.swing();
+        if(u.range>40) spawnProjectile(u,target,'arrow'); else { spawnProjectile(u,target,'sword'); Audio.swing(); }
       }
     } else {
       moveToward(u,target.x,target.y,dt);
@@ -870,7 +1050,7 @@ function updateUnit(u,dt){
     let node=state.nodes.find(n=>n.id===u.gatherNodeId);
     const wantType=node?node.type:u.lastGatherType;
     if(!node || node.amount<=0){
-      const pool=state.nodes.filter(n=>n.amount>0);
+      const pool=nodesFor(u.owner);
       node=(wantType && nearest(pool.filter(n=>n.type===wantType),u)) || nearest(pool,u);
       if(!node){ u.order=null; return; }
       u.gatherNodeId=node.id;
@@ -904,26 +1084,52 @@ function nearestEnemyWithin(u,range){
   for(const b of state.buildings){ if(b.owner!==u.owner){ const d=dist(u,b); if(d<bd){bd=d;best=b;} } }
   return best;
 }
+function isShielded(b){ return (b.type==='hall'||b.type==='ehall') && state.t<SHIELD_DURATION; }
+// Places a side's workers may go by themselves. The computer's keep to their own half of the map.
+function nodesFor(owner){
+  return state.nodes.filter(n=>n.amount>0 && (owner!=='enemy'||NET.role!==null||n.x>WORLD_W/2-60));
+}
+function sendToWork(u,type){
+  const pool=nodesFor(u.owner);
+  const node=nearest(pool.filter(n=>n.type===type),u)||nearest(pool,u);
+  if(!node) return false;
+  u.order={type:'gather'}; u.gatherNodeId=node.id; u.lastGatherType=node.type; u.targetId=null;
+  return true;
+}
+function destroy(target){
+  const unit=state.units.includes(target);
+  if(unit) state.units.splice(state.units.indexOf(target),1);
+  else if(state.buildings.includes(target)){
+    if(state.popCap[target.owner]!==undefined) state.popCap[target.owner]-=target.popAdd||0;
+    state.buildings.splice(state.buildings.indexOf(target),1);
+  } else return;
+  for(const side of ['player','enemy']) if(side!==target.owner) state.kills[side]+=unit?1:3;
+  if(target.owner!=='enemy' || NET.role==='host') Audio.death();
+}
+// Hit by someone: idle folk fight back, and so do raiders and ogres busy with a building.
+function fightBack(u,by){
+  if(!by.id || u.owner===by.owner) return;
+  const busyWithBuilding=u.order&&u.order.type==='attack'&&state.buildings.some(b=>b.id===u.targetId);
+  const computer=u.owner==='wild'||(u.owner==='enemy'&&NET.role===null);
+  if(!u.order || (computer&&!isWorkerType(u.type)&&(busyWithBuilding||u.order.type==='move'))){
+    u.order={type:'attack'}; u.targetId=by.id;
+  }
+}
 function dealDamage(attacker,target){
-  const isHall=target.type==='hall'||target.type==='ehall';
-  if(isHall && state.t<SHIELD_DURATION){
+  if(isShielded(target)){
     spawnGatherParticle(target.x,target.y-(target.h||0)/2-8,'140,205,255');
     if(target.owner==='player' || NET.role==='host') Audio.shieldHit();
     return;
   }
   target.hp-=attacker.dmg;
   spawnHitParticle(target.x,target.y);
-  if(target.hp<=0){
-    if(state.units.includes(target)){ state.units.splice(state.units.indexOf(target),1); if(target.owner==='player' || NET.role==='host') Audio.death(); }
-    else if(state.buildings.includes(target)){
-      state.popCap[target.owner]-=target.popAdd||0;
-      state.buildings.splice(state.buildings.indexOf(target),1);
-      if(target.owner==='player' || NET.role==='host') Audio.death();
-    }
-  }
+  if(target.hp<=0) destroy(target);
+  else if(target.radius!==undefined) fightBack(target,attacker);
 }
-function spawnProjectile(u,target){
-  state.projectiles.push({x:u.x,y:u.y,tx:target.x,ty:target.y,t:0,dur:0.25,owner:u.owner});
+function spawnProjectile(u,target,kind,delay){
+  const d=dist(u,target);
+  const dur=kind==='arrow'?clamp(d/330,0.18,0.5):kind==='sword'?0.28:0.16;
+  state.projectiles.push({kind,x:u.x,y:u.y-(kind==='bullet'?0:6),tx:target.x,ty:target.y-4,t:-(delay||0),dur,owner:u.owner});
 }
 function spawnHitParticle(x,y){
   state.particles.push({x,y,t:0,dur:0.3,color:'255,210,120'});
@@ -932,77 +1138,119 @@ function spawnGatherParticle(x,y,color){
   state.particles.push({x,y,t:0,dur:0.35,color});
 }
 
-// ---------- Enemy AI ----------
+// ---------- Enemy AI: gather, build, train, and raid on a timer, a little bigger each time ----------
+function aiSpot(hall){ // clear ground near one of their halls
+  for(let i=0;i<40;i++){
+    const a=Math.random()*7, d=90+Math.random()*170, x=hall.x+Math.cos(a)*d, y=hall.y+Math.sin(a)*d;
+    if(!spotTaken(x,y)) return {x,y};
+  }
+  return null;
+}
+function aiBuild(type,hall){
+  const c=BUILDING_DEFS[type].cost;
+  if(state.gold.enemy<c.gold||state.wood.enemy<c.wood) return false;
+  const p=aiSpot(hall); if(!p) return false;
+  state.gold.enemy-=c.gold; state.wood.enemy-=c.wood;
+  makeBuilding(type,'enemy',p.x,p.y,true);
+  return true;
+}
+// What a raider goes for: your nearest building that isn't behind a shield.
+function raidTarget(from){
+  const mine=state.buildings.filter(b=>b.owner==='player');
+  return nearest(mine.filter(b=>!isShielded(b)),from)||nearest(mine,from);
+}
+function sendRaider(u){
+  const t=raidTarget(u); if(!t) return;
+  u.order={type:'attack'}; u.targetId=t.id;
+}
 function runAI(dt){
   if(NET.role!==null) return; // in multiplayer the 'enemy' side is a real person, not the AI
   state.aiTimer+=dt;
   if(state.aiTimer<1) return;
-  state.aiTimer=0;
+  state.aiTimer-=1; state.aiBeat++;
   const halls=ownerHalls('enemy');
   if(!halls.length) return;
+  const L=LEVELS[state.level];
+
+  // A little help, since they don't build up as cleverly as you do; more once their own gold is dug out.
+  const dry=!nodesFor('enemy').some(n=>n.type==='gold'), bare=!nodesFor('enemy').some(n=>n.type==='wood');
+  state.gold.enemy+=L.gift*(dry?3:1);
+  if(bare) state.wood.enemy+=L.gift;
 
   const workers=state.units.filter(u=>u.owner==='enemy'&&u.type==='eworker');
-  const idleWorkers=workers.filter(u=>!u.order);
-  idleWorkers.forEach(u=>{
-    const node=nearest(state.nodes.filter(n=>n.amount>0),u);
-    if(node){ u.order={type:'gather'}; u.gatherNodeId=node.id; }
-  });
+  const lumber=workers.filter(u=>u.lastGatherType==='wood').length;
+  workers.filter(u=>!u.order).forEach((u,i)=>sendToWork(u,lumber+i<workers.length/3||dry?'wood':'gold'));
   // More bases support more workers — scale the target worker count with base count.
   const workerCap=3+halls.length*2;
-  if(workers.length<workerCap && popUsed('enemy')<state.popCap['enemy']){
+  const queued=halls.reduce((n,h)=>n+h.trainQueue.length,0);
+  const room=()=>popUsed('enemy')+state.buildings.reduce((n,b)=>n+(b.owner==='enemy'?queuedPop(b):0),0)<state.popCap.enemy;
+  if(workers.length+queued<workerCap && room()){
     const freeHall=halls.find(h=>!h.trainQueue.length);
     if(freeHall) tryTrain(freeHall,'eworker');
   }
 
-  const barracksList=state.buildings.filter(b=>b.owner==='enemy'&&b.type==='ebarracks');
-  const constructingNow=state.buildings.some(b=>b.owner==='enemy'&&b.constructing);
-  // Build a War Camp near each base that doesn't have one yet, one at a time so gold isn't
-  // drained building several at once.
-  if(!constructingNow && state.t>25 && barracksList.length<halls.length &&
-     state.gold.enemy>=BUILDING_DEFS.ebarracks.cost.gold && state.wood.enemy>=BUILDING_DEFS.ebarracks.cost.wood){
-    const hallNeedingOne=halls.find(h=>!barracksList.some(b=>dist(b,h)<300));
-    if(hallNeedingOne){
-      state.gold.enemy-=BUILDING_DEFS.ebarracks.cost.gold; state.wood.enemy-=BUILDING_DEFS.ebarracks.cost.wood;
-      makeBuilding('ebarracks','enemy',hallNeedingOne.x+90,hallNeedingOne.y+40,true);
+  // Knock their War Camps down and they put up new ones, as long as a worker is alive to do it.
+  const camps=state.buildings.filter(b=>b.owner==='enemy'&&b.type==='ebarracks');
+  const busy=state.buildings.some(b=>b.owner==='enemy'&&b.constructing);
+  if(!busy && workers.length){
+    if(camps.length<halls.length) aiBuild('ebarracks',halls.find(h=>!camps.some(b=>dist(b,h)<300))||halls[0]);
+    else if(popUsed('enemy')>=state.popCap.enemy-2 && state.popCap.enemy<60) aiBuild('efarm',halls[state.aiBeat%halls.length]);
+    else if(state.round>=3||(state.level===2&&state.t>240)){
+      const towers=state.buildings.filter(b=>b.owner==='enemy'&&b.type==='etower');
+      if(towers.length<halls.length) aiBuild('etower',halls.find(h=>!towers.some(t=>dist(t,h)<280))||halls[0]);
     }
   }
-  if(!constructingNow && popUsed('enemy')>=state.popCap['enemy']-2 &&
-     state.gold.enemy>=BUILDING_DEFS.efarm.cost.gold && state.wood.enemy>=BUILDING_DEFS.efarm.cost.wood){
-    const h=halls[0];
-    state.gold.enemy-=BUILDING_DEFS.efarm.cost.gold; state.wood.enemy-=BUILDING_DEFS.efarm.cost.wood;
-    makeBuilding('efarm','enemy',h.x-70,h.y-50,true);
-  }
-  if(state.round>=3){
-    const towers=state.buildings.filter(b=>b.owner==='enemy'&&b.type==='etower');
-    if(!constructingNow && towers.length<halls.length &&
-       state.gold.enemy>=BUILDING_DEFS.etower.cost.gold && state.wood.enemy>=BUILDING_DEFS.etower.cost.wood){
-      const hallNeedingOne=halls.find(h=>!towers.some(t=>dist(t,h)<220));
-      if(hallNeedingOne){
-        state.gold.enemy-=BUILDING_DEFS.etower.cost.gold; state.wood.enemy-=BUILDING_DEFS.etower.cost.wood;
-        makeBuilding('etower','enemy',hallNeedingOne.x+120,hallNeedingOne.y-60,true);
-      }
-    }
-  }
-  // Train from EVERY completed War Camp, not just the first one found.
-  barracksList.filter(b=>!b.constructing && b.trainQueue.length<2 && popUsed('enemy')<state.popCap['enemy']).forEach(b=>{
-    const roll=Math.random();
-    if(state.round>=2 && roll<0.2) tryTrain(b,'warlord');
-    else tryTrain(b, roll<0.6?'emelee':'eranged');
-  });
 
-  // Warlords were previously left off this list entirely, so trained ones just stood idle
-  // forever near base — never actually joining an attack.
-  const army=state.units.filter(u=>u.owner==='enemy'&&(u.type==='emelee'||u.type==='eranged'||u.type==='warlord')&&!u.order);
-  if(army.length>=state.aiArmyThreshold){
-    const playerHalls=ownerHalls('player');
-    if(playerHalls.length){
-      const target=playerHalls[Math.floor(Math.random()*playerHalls.length)];
-      army.forEach(u=>{
-        u.order={type:'move'}; u.dest={x:target.x+(Math.random()*80-40),y:target.y+(Math.random()*80-40)};
-      });
-      state.aiWave++; state.aiArmyThreshold=Math.min(14,4+state.aiWave);
+  // Train from every finished War Camp, up to what the difficulty allows.
+  const army=state.units.filter(u=>u.owner==='enemy'&&!isWorkerType(u.type));
+  const armyCap=L.army+(state.round-1)*6;
+  const marching=camps.reduce((n,b)=>n+b.trainQueue.length,0);
+  if(state.aiBeat%[8,5,3][state.level]===0 && army.length+marching<armyCap){
+    camps.filter(b=>!b.constructing&&!b.trainQueue.length).forEach(b=>{
+      if(!room()) return;
+      const roll=Math.random();
+      if(!(state.round>=2 && roll<0.2 && tryTrain(b,'warlord'))) tryTrain(b, roll<0.65?'emelee':'eranged');
+    });
+  }
+
+  // A raider whose target fell, far from home with nothing to do: on to your next building.
+  if(state.wave>0) army.filter(u=>!u.order && u.x<WORLD_W*0.55).forEach(sendRaider);
+
+  if(state.t>=state.raidAt){
+    state.wave++;
+    state.raidAt=state.t+L.raidEvery-Math.min(L.raidCut,state.wave*6);
+    // The first raid is a small party; each one after brings more. The rest stay home and guard.
+    const size=[2,3,5][state.level]+[2,3,4][state.level]*state.wave+(state.round-1)*2;
+    const party=army.slice().sort((a,b)=>a.x-b.x).slice(0,size);
+    party.forEach(sendRaider);
+    if(party.length){
+      report(state.wave===1?'The Skarn are coming! Defend your Keep.':'Another Skarn raid is on its way!');
+      Audio.alarm();
     }
   }
+}
+
+// ---------- The wild ones: ogres come out of the hills now and then and go for whatever is nearest ----------
+function runWild(dt){
+  state.wildTimer=(state.wildTimer||0)+dt;
+  if(state.wildTimer<1) return;
+  state.wildTimer=0;
+  if(state.t>=state.wildAt){
+    state.wildN++;
+    state.wildAt=state.t+LEVELS[state.level].ogres+Math.random()*60;
+    const n=Math.min(4,1+Math.floor(state.wildN/2)+(state.level===2&&NET.role===null?1:0));
+    const y=Math.random()<0.5?50:WORLD_H-50, x=WORLD_W/2+(Math.random()-0.5)*300;
+    for(let i=0;i<n;i++) makeUnit('ogre','wild',x+i*38,y+(i%2)*24);
+    tellAll(n===1?'An ogre has come out of the wilds. It attacks everyone!':'Ogres have come out of the wilds. They attack everyone!');
+  }
+  state.units.filter(u=>u.owner==='wild').forEach(u=>{
+    const onBuilding=u.order&&state.buildings.some(b=>b.id===u.targetId);
+    if(u.order&&!onBuilding) return;
+    let foe=null,bd=110; // someone close by gets it first
+    for(const o of state.units) if(o.owner!=='wild'){ const d=dist(o,u); if(d<bd){bd=d;foe=o;} }
+    if(!foe&&!u.order) foe=nearest(state.buildings.filter(b=>!isShielded(b)),u)||nearest(state.buildings,u);
+    if(foe){ u.order={type:'attack'}; u.targetId=foe.id; }
+  });
 }
 
 // ---------- Camera ----------
@@ -1024,11 +1272,21 @@ function simulateTick(dt){
   state.units.forEach(u=>updateUnit(u,dt));
   state.buildings.forEach(b=>updateBuildingLogic(b,dt));
   runAI(dt);
+  runWild(dt);
+  if(state.nuke){ state.nuke.t+=dt; if(state.nuke.t>=NUKE_FLY) detonate(); }
+  if(state.boom){ state.boom.t+=dt; if(state.boom.t>=NUKE_CLOUD) state.boom=null; }
+  state.nodes=state.nodes.filter(n=>n.type==='gold'||n.amount>0);
+  // the fallen aren't picked any more
+  if(state.selected.some(u=>u.hp<=0||!state.units.includes(u))) state.selected=state.selected.filter(u=>state.units.includes(u));
+  const sb=state.selectedBuilding;
+  if(sb){ const o=sb.readonly?sb.info:sb; if(!state.units.includes(o)&&!state.buildings.includes(o)) state.selectedBuilding=null; }
+  if(state.aimTower&&!state.buildings.some(b=>b.id===state.aimTower)){ state.aimTower=null; updateBuildHint(); }
   state.projectiles.forEach(p=>p.t+=dt);
   state.projectiles=state.projectiles.filter(p=>p.t<p.dur);
   state.particles.forEach(p=>p.t+=dt);
   state.particles=state.particles.filter(p=>p.t<p.dur);
 
+  if(state.boom&&state.boom.t<3.5) return; // let the cloud go up before the curtain comes down
   if(!ownerHalls('player').length){ endGame(false); }
   else if(!ownerHalls('enemy').length){ endGame(true); }
 }
@@ -1043,7 +1301,8 @@ function serializeSnapshot(){
       constructing:b.constructing,buildTime:b.buildTime,buildProg:b.buildProg,popAdd:b.popAdd,
       trainQueue:b.trainQueue.slice(),trainTimer:b.trainTimer})),
     nodes:state.nodes.map(n=>({id:n.id,type:n.type,x:n.x,y:n.y,amount:n.amount,max:n.max,radius:n.radius})),
-    projectiles:state.projectiles, particles:state.particles
+    projectiles:state.projectiles, particles:state.particles,
+    kills:state.kills, nuke:state.nuke, boom:state.boom, scorch:state.scorch, mail:state.mail
   };
 }
 function hostNetworkTick(dt){
@@ -1066,13 +1325,19 @@ function applySnapshot(snap){
   state.gameOver=snap.gameOver;
   state.units=snap.units; state.buildings=snap.buildings; state.nodes=snap.nodes;
   state.projectiles=snap.projectiles; state.particles=snap.particles;
+  state.kills=snap.kills||{player:0,enemy:0}; state.scorch=snap.scorch||[];
+  if(snap.nuke&&!state.nuke) Audio.launch();
+  if(snap.boom&&!state.boom) Audio.boom();
+  state.nuke=snap.nuke||null; state.boom=snap.boom||null;
+  if(snap.mail&&snap.mail.n!==state.mailSeen){ state.mailSeen=snap.mail.n; report(snap.mail.msg); }
+  if(state.aimTower&&!state.buildings.some(b=>b.id===state.aimTower)){ state.aimTower=null; updateBuildHint(); }
 
   state.selected=state.units.filter(u=>selIds.has(u.id));
   state.selected.forEach(u=>u.selected=true);
   state.selectedBuilding = selBId!=null ? (state.buildings.find(b=>b.id===selBId)||null) : state.selectedBuilding;
 
   if(!state.started || roundChanged){
-    state.started=true;
+    state.started=true; refreshSaveButtons();
     document.getElementById('overlay').style.display='none';
     const myHall=ownerHalls(MY_OWNER())[0];
     if(myHall){ camera.x=clamp(myHall.x-VW/2,0,WORLD_W-VW); camera.y=clamp(myHall.y-VH/2,0,WORLD_H-VH); }
@@ -1092,7 +1357,7 @@ function checkThreatAlert(dt){
   const oppWorker=unitTypeForOwner(opp,'worker');
   let minD=Infinity;
   state.units.forEach(u=>{
-    if(u.owner===opp && u.type!==oppWorker){
+    if(u.owner!==me && u.type!==oppWorker){
       halls.forEach(h=>{ const d=dist(u,h); if(d<minD) minD=d; });
     }
   });
@@ -1130,7 +1395,7 @@ function endGame(won){
 
   // Score rewards reaching further rounds most, a bonus for actually winning, and a
   // speed bonus on a win / a small survival credit on a loss.
-  const score=state.round*1000 + (won ? 1000+Math.max(0,1200-Math.floor(state.t)) : Math.min(500,Math.floor(state.t/2)));
+  const score=state.round*1000 + state.kills[me]*10 + (won ? 1000+Math.max(0,1200-Math.floor(state.t)) : Math.min(500,Math.floor(state.t/2)));
   state.lastScore={score,round:state.round,won};
   document.getElementById('scoreValue').textContent=score;
   const initialsInput=document.getElementById('initialsInput');
@@ -1190,12 +1455,7 @@ document.getElementById('scoresBtn').addEventListener('click',()=>{
 document.getElementById('scoresBack').addEventListener('click',()=>showPanel('modeChoice'));
 function beginNextRound(){
   state.round++;
-  state.units=[]; state.buildings=[]; state.nodes=[]; state.projectiles=[]; state.particles=[];
-  state.gold={player:150,enemy:150}; state.wood={player:100,enemy:100}; state.popCap={player:6,enemy:6};
-  state.selected=[]; state.selectedBuilding=null; state.buildMode=null;
-  state.gameOver=false; state.t=0; state.aiTimer=0; state.aiWave=1; state.aiArmyThreshold=4;
-  state.lastAlertT=-999;
-  idCounter=1;
+  resetMatch();
   setupWorld(state.round);
   const myHall=ownerHalls(MY_OWNER())[0];
   if(myHall){ camera.x=clamp(myHall.x-VW/2,0,WORLD_W-VW); camera.y=clamp(myHall.y-VH/2,0,WORLD_H-VH); }
@@ -1206,6 +1466,61 @@ function beginNextRound(){
   if(NET.role==='host') NET.sendState(serializeSnapshot());
 }
 document.getElementById('nextRoundBtn').addEventListener('click',beginNextRound);
+
+// ---------- Save game / Load game (one saved game, in this browser; single player only) ----------
+const SAVE_KEY='realmshold_save';
+const SAVE_FIELDS=['units','buildings','nodes','gold','wood','popCap','kills','t','aiTimer','aiBeat','round','level','raidAt','wave','wildAt','wildN','nuke','boom','scorch','lastAlertT'];
+function readSave(){
+  try{
+    const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
+    return d&&d.v===1&&ROUND_DEFS[d.round]&&LEVELS[d.level]&&Array.isArray(d.units)&&Array.isArray(d.buildings)&&Array.isArray(d.nodes)?d:null;
+  }catch(e){ return null; }
+}
+function saveGame(){
+  if(NET.role!==null){ report('Saving only works against the computer.'); return; }
+  if(!state.started||state.gameOver) return;
+  const d={v:1,nextId:idCounter,camera:{x:camera.x,y:camera.y}};
+  SAVE_FIELDS.forEach(k=>d[k]=state[k]);
+  try{ localStorage.setItem(SAVE_KEY,JSON.stringify(d)); report('Game saved. Press Load any time to come back to this moment.'); }
+  catch(e){ report('This browser wouldn\'t store the save.'); }
+  refreshSaveButtons();
+}
+function loadGame(){
+  if(NET.role!==null){ report('Loading only works against the computer.'); return false; }
+  const d=readSave();
+  if(!d){ report('No saved game yet. Press Save first.'); return false; }
+  state.round=d.round; state.level=d.level;
+  resetMatch();
+  WORLD_W=ROUND_DEFS[d.round].worldW; WORLD_H=ROUND_DEFS[d.round].worldH;
+  SAVE_FIELDS.forEach(k=>{ if(d[k]!==undefined) state[k]=d[k]; });
+  state.units.forEach(u=>u.selected=false);
+  idCounter=d.nextId;
+  camera.x=clamp(d.camera.x,0,WORLD_W-VW); camera.y=clamp(d.camera.y,0,WORLD_H-VH);
+  state.started=true;
+  document.getElementById('overlay').style.display='none';
+  document.getElementById('startgate').style.display='none';
+  updateBuildHint(); refreshPanel(); refreshSaveButtons();
+  report('Saved game loaded.');
+  return true;
+}
+function refreshSaveButtons(){
+  const solo=NET.role===null, have=!!readSave();
+  document.getElementById('saveBtn').disabled=!solo||state.gameOver;
+  document.getElementById('loadBtn').disabled=!solo||!have;
+  document.getElementById('loadStartBtn').classList.toggle('hidden',!have);
+}
+document.getElementById('saveBtn').addEventListener('click',e=>{ e.currentTarget.blur(); saveGame(); });
+document.getElementById('loadBtn').addEventListener('click',e=>{ e.currentTarget.blur(); loadGame(); });
+
+// ---------- How to play: opens with each new game and from its button; a solo game waits behind it ----------
+function howtoOpen(){ return document.getElementById('howto').style.display==='flex'; }
+function showHowto(on){
+  document.getElementById('howto').style.display=on?'flex':'none';
+  state.paused=on&&NET.role===null;
+  state.keys={}; state.drag=null;
+}
+document.getElementById('howBtn').addEventListener('click',e=>{ e.currentTarget.blur(); showHowto(true); });
+document.getElementById('howGo').addEventListener('click',()=>showHowto(false));
 
 // ---------- Rendering ----------
 // Deterministic pseudo-random speckle so terrain texture doesn't flicker between frames.
@@ -1251,6 +1566,15 @@ function drawGround(){
     ctx.restore();
   }
 }
+function drawScorch(){
+  state.scorch.forEach(c=>{
+    const x=c.x-camera.x,y=c.y-camera.y;
+    if(x<-NUKE_R||x>VW+NUKE_R||y<-NUKE_R||y>VH+NUKE_R) return;
+    const g=ctx.createRadialGradient(x,y,8,x,y,NUKE_R);
+    g.addColorStop(0,'rgba(12,9,6,.85)'); g.addColorStop(.6,'rgba(28,20,12,.6)'); g.addColorStop(1,'rgba(30,22,12,0)');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(x,y,NUKE_R,NUKE_R*.8,0,0,7); ctx.fill();
+  });
+}
 function drawNode(n){
   const x=n.x-camera.x,y=n.y-camera.y;
   if(x<-40||x>VW+40||y<-40||y>VH+40) return;
@@ -1265,8 +1589,21 @@ function drawNode(n){
     ctx.lineTo(x+26,y+2); ctx.lineTo(x+14,y+12); ctx.lineTo(x-10,y+13); ctx.closePath(); ctx.fill();
     ctx.strokeStyle='rgba(0,0,0,.3)'; ctx.lineWidth=1; ctx.stroke();
     const sparkle=0.6+0.4*Math.sin(state.t*2.4+n.id);
-    ctx.fillStyle=`rgba(224,185,60,${sparkle})`;
-    for(let i=0;i<5;i++){ ctx.beginPath(); ctx.arc(x-14+i*7,y-4+((i%3)*5-4),2.2,0,7); ctx.fill(); }
+    if(n.amount>0){
+      ctx.fillStyle=`rgba(224,185,60,${sparkle})`;
+      for(let i=0;i<5;i++){ ctx.beginPath(); ctx.arc(x-14+i*7,y-4+((i%3)*5-4),2.2,0,7); ctx.fill(); }
+    } else { // dug out: boarded up
+      ctx.strokeStyle='#4a331c'; ctx.lineWidth=4;
+      ctx.beginPath(); ctx.moveTo(x-13,y-9); ctx.lineTo(x+13,y+9); ctx.moveTo(x+13,y-9); ctx.lineTo(x-13,y+9); ctx.stroke();
+    }
+    ctx.restore();
+    // how much gold is left, on a little sign
+    ctx.save();
+    ctx.font='11px MedievalSharp,sans-serif'; ctx.textAlign='center';
+    const label=n.amount>0?String(Math.round(n.amount)):'empty', lw=ctx.measureText(label).width+10;
+    ctx.fillStyle='rgba(20,14,6,.8)'; ctx.fillRect(x-lw/2,y+16,lw,15);
+    ctx.strokeStyle='#6b5427'; ctx.lineWidth=1; ctx.strokeRect(x-lw/2,y+16,lw,15);
+    ctx.fillStyle=n.amount>0?'#ffd479':'#a09070'; ctx.fillText(label,x,y+27.5);
     ctx.restore();
   } else {
     ctx.save();
@@ -1279,7 +1616,7 @@ function drawNode(n){
     });
     ctx.restore();
   }
-  if(n.amount<n.max*0.25){
+  if(n.type==='wood'&&n.amount<n.max*0.25){
     ctx.fillStyle='rgba(255,255,255,.7)'; ctx.font='9px MedievalSharp,sans-serif'; ctx.textAlign='center';
     ctx.fillText(Math.round(n.amount), x, y+24);
   }
@@ -1417,6 +1754,13 @@ function drawBuilding(b){
     ctx.fillStyle='rgba(0,0,0,.5)'; ctx.fillRect(x-b.w/2,y+b.h/2+4,b.w,5);
     ctx.fillStyle='#ffd479'; ctx.fillRect(x-b.w/2,y+b.h/2+4,b.w*prog,5);
   }
+  if(!b.constructing&&b.trainQueue.length){ // who's in training, how far along
+    const prog=clamp(b.trainTimer/3.0,0,1), ty=y+b.h/2+27;
+    ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(x-b.w/2,ty,b.w,6);
+    ctx.fillStyle='#8fc0f0'; ctx.fillRect(x-b.w/2,ty,b.w*prog,6);
+    ctx.fillStyle='#cfe0ff'; ctx.font='10px MedievalSharp,sans-serif'; ctx.textAlign='center';
+    ctx.fillText(`${UNIT_DEFS[b.trainQueue[0]].label} ${Math.round(prog*100)}%${b.trainQueue.length>1?` (+${b.trainQueue.length-1})`:''}`,x,ty+16);
+  }
   if(state.selectedBuilding===b){
     ctx.strokeStyle='#ffe27a'; ctx.lineWidth=2;
     ctx.strokeRect(x-b.w/2-4,y-b.h/2-4,b.w+8,b.h+8);
@@ -1540,6 +1884,28 @@ function drawOrcUnit(u,x,y,f){
   }
   ctx.restore();
 }
+function drawOgre(u,x,y,f){
+  const step=Math.sin((u.walkPhase||0)*.8), swing=u.swingT||0;
+  ctx.save(); ctx.translate(x,y+Math.abs(step)*-2); ctx.scale(f,1); ctx.lineCap='round';
+  ctx.strokeStyle='#4d4636'; ctx.lineWidth=7;                                   // legs
+  ctx.beginPath(); ctx.moveTo(-6,6); ctx.lineTo(-6+step*5,15); ctx.moveTo(6,6); ctx.lineTo(6-step*5,15); ctx.stroke();
+  ctx.strokeStyle='#7d7358'; ctx.lineWidth=6;                                   // far arm
+  ctx.beginPath(); ctx.moveTo(-10,-9); ctx.lineTo(-16,2); ctx.stroke();
+  ctx.fillStyle='#8a7f62'; ctx.beginPath(); ctx.ellipse(0,-4,14,14,0,0,7); ctx.fill();   // body and belly
+  ctx.fillStyle='#a89b7a'; ctx.beginPath(); ctx.ellipse(3,0,9,9,0,0,7); ctx.fill();
+  ctx.fillStyle='#5a3d22'; ctx.fillRect(-13,5,26,6);                            // hide belt
+  ctx.fillStyle='#94886a'; ctx.beginPath(); ctx.arc(4,-20,8,0,7); ctx.fill();   // head, horns, tusks, eye
+  ctx.fillStyle='#e6dcc0';
+  ctx.beginPath(); ctx.moveTo(-3,-24); ctx.lineTo(-8,-33); ctx.lineTo(1,-27); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(8,-27); ctx.lineTo(14,-34); ctx.lineTo(12,-23); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(5,-15); ctx.lineTo(6,-20); ctx.lineTo(8,-15); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#ffb02e'; ctx.beginPath(); ctx.arc(8,-21,1.8,0,7); ctx.fill();
+  ctx.save(); ctx.translate(11,-8); ctx.rotate(-.5+swing*1.7);                  // a tree trunk for a club
+  ctx.strokeStyle='#8a7f62'; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(-2,0); ctx.lineTo(5,3); ctx.stroke();
+  ctx.strokeStyle='#4a331c'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(5,6); ctx.lineTo(9,-10); ctx.stroke();
+  ctx.lineWidth=9; ctx.beginPath(); ctx.moveTo(9,-12); ctx.lineTo(11,-21); ctx.stroke();
+  ctx.restore(); ctx.restore();
+}
 function drawUnit(u){
   const x=u.x-camera.x,y=u.y-camera.y;
   if(x<-30||x>VW+30||y<-30||y>VH+30) return;
@@ -1547,7 +1913,7 @@ function drawUnit(u){
   ctx.save();
   ctx.fillStyle='rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x,y+u.radius-2,u.radius*0.8,4,0,0,7); ctx.fill();
   ctx.restore();
-  if(isPlayer) drawHumanUnit(u,x,y,u.facingDir||1); else drawOrcUnit(u,x,y,u.facingDir||1);
+  if(u.owner==='wild') drawOgre(u,x,y,u.facingDir||1); else if(isPlayer) drawHumanUnit(u,x,y,u.facingDir||1); else drawOrcUnit(u,x,y,u.facingDir||1);
   if(u.carrying){
     ctx.fillStyle=u.carrying.type==='gold'?'#e0b93c':'#7a9e4a';
     ctx.strokeStyle='rgba(0,0,0,.4)'; ctx.lineWidth=1;
@@ -1557,13 +1923,82 @@ function drawUnit(u){
     ctx.strokeStyle='#ffe27a'; ctx.lineWidth=1.6;
     ctx.beginPath(); ctx.ellipse(x,y+u.radius-2,u.radius+3,6,0,0,7); ctx.stroke();
   }
-  drawHpBar(x,y-u.radius-20,20,u.hp,u.maxhp,u.owner);
+  drawHpBar(x,y-u.radius-(u.owner==='wild'?24:20),u.owner==='wild'?30:20,u.hp,u.maxhp,u.owner);
 }
+// What you see of the fighting: arrows in flight, sword swings, tower bullets.
 function drawProjectile(p){
-  const t=p.t/p.dur;
-  const x=p.x+(p.tx-p.x)*t-camera.x, y=p.y+(p.ty-p.y)*t-camera.y;
-  ctx.fillStyle=p.owner==='player'?'#cfe0ff':'#ffd0d0';
-  ctx.beginPath(); ctx.arc(x,y,3,0,7); ctx.fill();
+  if(p.t<0) return;
+  const t=clamp(p.t/p.dur,0,1), a=Math.atan2(p.ty-p.y,p.tx-p.x), d=Math.hypot(p.tx-p.x,p.ty-p.y);
+  const x0=p.x-camera.x,y0=p.y-camera.y, x=x0+(p.tx-p.x)*t, y=y0+(p.ty-p.y)*t;
+  ctx.save(); ctx.lineCap='round';
+  if(p.kind==='arrow'){
+    const lift=Math.min(26,d*.16);                      // a shallow arc, the arrow tipping over as it falls
+    ctx.translate(x,y-lift*4*t*(1-t));
+    ctx.rotate(Math.atan2((p.ty-p.y)-lift*4*(1-2*t),p.tx-p.x));
+    ctx.strokeStyle='#d9c08a'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-15,0); ctx.lineTo(0,0); ctx.stroke();
+    ctx.fillStyle='#eef2f8'; ctx.beginPath(); ctx.moveTo(5,0); ctx.lineTo(-2,-3); ctx.lineTo(-2,3); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle=p.owner==='player'?'#7fb0f0':'#f08a6a'; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.moveTo(-15,0); ctx.lineTo(-18,-3); ctx.moveTo(-15,0); ctx.lineTo(-18,3); ctx.moveTo(-12,0); ctx.lineTo(-15,-3); ctx.moveTo(-12,0); ctx.lineTo(-15,3); ctx.stroke();
+  } else if(p.kind==='sword'){
+    const r=p.owner==='wild'?30:21, from=a-1.15, to=from+2.3*t;  // the blade's sweep toward the target
+    ctx.globalAlpha=1-t*.7; ctx.strokeStyle=p.owner==='wild'?'#ffcf8a':'#f4f8ff'; ctx.lineWidth=p.owner==='wild'?5:3;
+    ctx.beginPath(); ctx.arc(x0,y0,r,Math.max(from,to-1.1),to); ctx.stroke();
+    ctx.globalAlpha*=.4; ctx.lineWidth*=2.4; ctx.beginPath(); ctx.arc(x0,y0,r-4,Math.max(from,to-.8),to); ctx.stroke();
+  } else {
+    ctx.strokeStyle='rgba(255,214,110,.9)'; ctx.lineWidth=2.4;
+    ctx.beginPath(); ctx.moveTo(x-Math.cos(a)*18,y-Math.sin(a)*18); ctx.lineTo(x,y); ctx.stroke();
+    ctx.fillStyle='#fff6d8'; ctx.beginPath(); ctx.arc(x,y,2.4,0,7); ctx.fill();
+    if(t<.35){ ctx.fillStyle='rgba(255,200,90,.7)'; ctx.beginPath(); ctx.arc(x0,y0,6*(1-t),0,7); ctx.fill(); }
+    if(t>.75){ ctx.strokeStyle='rgba(230,220,200,.8)'; ctx.beginPath(); ctx.arc(p.tx-camera.x,p.ty-camera.y,7*t,0,7); ctx.stroke(); }
+  }
+  ctx.restore();
+}
+function drawPuff(x,y,r,c,a){
+  const g=ctx.createRadialGradient(x-r*.25,y-r*.3,r*.1,x,y,r);
+  g.addColorStop(0,`rgba(${c[0]},${a})`); g.addColorStop(.65,`rgba(${c[1]},${a})`); g.addColorStop(1,`rgba(${c[1]},0)`);
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill();
+}
+function drawCrosshair(x,y,alpha){
+  ctx.save(); ctx.globalAlpha=alpha; ctx.strokeStyle='#ff5a3c'; ctx.lineWidth=2;
+  ctx.fillStyle='rgba(255,70,40,.1)'; ctx.beginPath(); ctx.arc(x,y,NUKE_R,0,7); ctx.fill();
+  ctx.setLineDash([10,7]); ctx.lineDashOffset=-state.t*20; ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(x,y,14,0,7);
+  [[1,0],[-1,0],[0,1],[0,-1]].forEach(v=>{ ctx.moveTo(x+v[0]*8,y+v[1]*8); ctx.lineTo(x+v[0]*NUKE_R,y+v[1]*NUKE_R); });
+  ctx.stroke(); ctx.restore();
+}
+function drawNuke(){
+  if(state.aimTower) drawCrosshair(state.mouse.x,state.mouse.y,.95);
+  const n=state.nuke;
+  if(n){
+    const f=clamp(n.t/NUKE_FLY,0,1);
+    drawCrosshair(n.x1-camera.x,n.y1-camera.y,.35+.25*Math.sin(n.t*8));
+    for(let i=34;i>=1;i--){ // smoke trail, oldest first
+      const g=f-i*.011; if(g<0) continue;
+      const p=nukeAt(n,g); drawPuff(p.x-camera.x,p.y-camera.y,4+i*.4,['225,220,210','150,145,138'],.55*(1-i/35));
+    }
+    const p=nukeAt(n,f), q=nukeAt(n,Math.min(1,f+.01)), x=p.x-camera.x,y=p.y-camera.y;
+    ctx.save(); ctx.translate(x,y); ctx.rotate(f>=.99?Math.PI/2:Math.atan2(q.y-p.y,q.x-p.x));
+    ctx.fillStyle='#ffb13c'; ctx.beginPath(); ctx.moveTo(-12,-4); ctx.lineTo(-26-Math.random()*8,0); ctx.lineTo(-12,4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#e9ecef'; ctx.fillRect(-12,-4,22,8);
+    ctx.fillStyle='#c8371f'; ctx.beginPath(); ctx.moveTo(10,-4); ctx.lineTo(19,0); ctx.lineTo(10,4); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-12,-4); ctx.lineTo(-17,-9); ctx.lineTo(-6,-4); ctx.moveTo(-12,4); ctx.lineTo(-17,9); ctx.lineTo(-6,4); ctx.fill();
+    ctx.restore();
+  }
+  const b=state.boom; if(!b) return;
+  const t=b.t, x=b.x-camera.x, y=b.y-camera.y, fade=clamp((NUKE_CLOUD-t)/2.2,0,1);
+  if(t<1.1){ ctx.strokeStyle=`rgba(255,240,210,${1-t/1.1})`; ctx.lineWidth=7*(1-t/1.1)+1; ctx.beginPath(); ctx.ellipse(x,y,NUKE_R*2.1*t,NUKE_R*1.5*t,0,0,7); ctx.stroke(); }
+  if(t<.7) drawPuff(x,y,NUKE_R*Math.min(1,t/.25+.2),['255,255,235','255,150,50'],1-t/.8);
+  if(t>.25){
+    const g=clamp((t-.25)/2.8,0,1), up=1-Math.pow(1-g,2), rise=185*up, cap=34+50*up, hot=clamp(1-(t-.4)/3.2,0,1);
+    const mix=(p,q)=>p.map((v,i)=>Math.round(v+(q[i]-v)*(1-hot))).join(',');
+    const lit=mix([255,205,110],[176,164,150]), dark=mix([196,74,24],[84,76,70]);
+    for(let i=0;i<9;i++){ const a=i/9*6.283; drawPuff(x+Math.cos(a)*NUKE_R*.62*up,y+Math.sin(a)*20,26,[lit,dark],.55*fade); } // dust round the foot
+    for(let i=0;i<14;i++){ const k=i/13; drawPuff(x+Math.sin(i*2.3+t)*3,y-rise*k,27-9*Math.sin(k*3.14),[lit,dark],.9*fade); }  // the stem
+    for(let i=0;i<7;i++){ const a=i/7*6.283+t*.15; drawPuff(x+Math.cos(a)*cap*.42,y-rise*.52+Math.sin(a)*5,12,[lit,dark],.55*fade); }
+    for(let i=0;i<13;i++){ const a=i/13*6.283+t*.2; drawPuff(x+Math.cos(a)*cap*.72,y-rise+Math.sin(a)*cap*.3,cap*.46,[lit,dark],.9*fade); } // the cap, rolling
+    drawPuff(x,y-rise-cap*.2,cap*.72,[lit,dark],fade);
+  }
+  if(t<.45){ ctx.fillStyle=`rgba(255,250,230,${.9*(1-t/.45)})`; ctx.fillRect(0,0,VW,VH); }
 }
 function drawParticle(p){
   const t=p.t/p.dur;
@@ -1583,17 +2018,25 @@ function drawMinimap(){
   const sx=mmCanvas.width/WORLD_W, sy=mmCanvas.height/WORLD_H;
   state.nodes.forEach(n=>{ mctx.fillStyle=n.type==='gold'?'#e0b93c':'#3a5a26'; mctx.fillRect(n.x*sx-1,n.y*sy-1,2,2); });
   state.buildings.forEach(b=>{ mctx.fillStyle=b.owner==='player'?'#4a90d9':'#d94a4a'; mctx.fillRect(b.x*sx-3,b.y*sy-3,6,6); });
-  state.units.forEach(u=>{ mctx.fillStyle=u.owner==='player'?'#8fc0f0':'#f08f8f'; mctx.fillRect(u.x*sx-1,u.y*sy-1,2,2); });
+  state.units.forEach(u=>{ mctx.fillStyle=u.owner==='player'?'#8fc0f0':u.owner==='wild'?'#ffb02e':'#f08f8f'; mctx.fillRect(u.x*sx-1,u.y*sy-1,2,2); });
+  if(state.nuke){ const p=nukeAt(state.nuke,state.nuke.t/NUKE_FLY); mctx.fillStyle='#fff'; mctx.fillRect(p.x*sx-2,p.y*sy-2,4,4); }
+  if(state.boom){ mctx.fillStyle='rgba(255,140,50,.8)'; mctx.beginPath(); mctx.arc(state.boom.x*sx,state.boom.y*sy,NUKE_R*sx+1,0,7); mctx.fill(); }
   mctx.strokeStyle='#fff'; mctx.lineWidth=1;
   mctx.strokeRect(camera.x*sx,camera.y*sy,VW*sx,VH*sy);
 }
 function render(){
+  ctx.save();
+  if(state.boom&&state.boom.t<1.4){ const k=9*(1-state.boom.t/1.4); ctx.translate((Math.random()-.5)*k,(Math.random()-.5)*k); }
   drawGround();
+  drawScorch();
   state.nodes.forEach(drawNode);
   state.buildings.forEach(drawBuilding);
   state.units.forEach(drawUnit);
   state.projectiles.forEach(drawProjectile);
   state.particles.forEach(drawParticle);
+  drawNuke();
+  ctx.restore();
+  if(state.ping&&state.ping.t<.45){ const p=state.ping; ctx.strokeStyle=`rgba(255,226,122,${1-p.t/.45})`; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(p.x-camera.x,p.y-camera.y,5+p.t*30,0,7); ctx.stroke(); }
   drawSelectionBox();
   drawMinimap();
 }
@@ -1614,11 +2057,11 @@ function refreshPanel(){
       const barracksType=myBuildType('barracks'), farmType=myBuildType('farm');
       actions.appendChild(actionBtn('Mine Gold','Send to nearest gold node', ()=>commandGather('gold'), !goldLeft));
       actions.appendChild(actionBtn('Chop Wood','Send to nearest timber node', ()=>commandGather('wood'), !woodLeft));
-      actions.appendChild(actionBtn('Build Barracks',`${BUILDING_DEFS[barracksType].cost.gold}g / ${BUILDING_DEFS[barracksType].cost.wood}w`, ()=>{state.buildMode=barracksType;updateBuildHint();}, state.gold[me]<BUILDING_DEFS[barracksType].cost.gold||state.wood[me]<BUILDING_DEFS[barracksType].cost.wood));
-      actions.appendChild(actionBtn('Build Farm',`${BUILDING_DEFS[farmType].cost.gold}g / ${BUILDING_DEFS[farmType].cost.wood}w`, ()=>{state.buildMode=farmType;updateBuildHint();}, state.gold[me]<BUILDING_DEFS[farmType].cost.gold||state.wood[me]<BUILDING_DEFS[farmType].cost.wood));
-      if(state.round>=3){
+      actions.appendChild(actionBtn('Build Barracks',`${BUILDING_DEFS[barracksType].cost.gold}g / ${BUILDING_DEFS[barracksType].cost.wood}w`, ()=>{state.aimTower=null;state.buildMode=barracksType;updateBuildHint();}, state.gold[me]<BUILDING_DEFS[barracksType].cost.gold||state.wood[me]<BUILDING_DEFS[barracksType].cost.wood));
+      actions.appendChild(actionBtn('Build Farm',`${BUILDING_DEFS[farmType].cost.gold}g / ${BUILDING_DEFS[farmType].cost.wood}w`, ()=>{state.aimTower=null;state.buildMode=farmType;updateBuildHint();}, state.gold[me]<BUILDING_DEFS[farmType].cost.gold||state.wood[me]<BUILDING_DEFS[farmType].cost.wood));
+      {
         const towerType=myBuildType('tower');
-        actions.appendChild(actionBtn('Build Watchtower',`${BUILDING_DEFS[towerType].cost.gold}g / ${BUILDING_DEFS[towerType].cost.wood}w`, ()=>{state.buildMode=towerType;updateBuildHint();}, state.gold[me]<BUILDING_DEFS[towerType].cost.gold||state.wood[me]<BUILDING_DEFS[towerType].cost.wood));
+        actions.appendChild(actionBtn('Build Watchtower',`${BUILDING_DEFS[towerType].cost.gold}g / ${BUILDING_DEFS[towerType].cost.wood}w`, ()=>{state.aimTower=null;state.buildMode=towerType;updateBuildHint();}, state.gold[me]<BUILDING_DEFS[towerType].cost.gold||state.wood[me]<BUILDING_DEFS[towerType].cost.wood));
       }
     }
     actions.appendChild(actionBtn('Halt','Stop and hold position', haltSelected));
@@ -1632,6 +2075,11 @@ function refreshPanel(){
       const label=UNIT_DEFS[b.trainQueue[0]].label;
       const prog=clamp(b.trainTimer/3.0,0,1);
       info.innerHTML+=`<br><br>Training ${label}${b.trainQueue.length>1?` (+${b.trainQueue.length-1} queued)`:''}<br>${trainBarHtml(prog)}`;
+    }
+    if(BUILDING_DEFS[b.type].isTower && !b.constructing){
+      const why=nukeBlocked(me);
+      const nb=actionBtn('☢ Launch ICBM','1900g', ()=>{state.buildMode=null;state.aimTower=b.id;updateBuildHint();}, !!why, why);
+      nb.classList.add('nuke'); actions.appendChild(nb);
     }
     if(b.type==='hall'||b.type==='ehall'){
       const wType=myUnitType('worker');
@@ -1651,7 +2099,7 @@ function refreshPanel(){
   } else if(state.selectedBuilding && state.selectedBuilding.readonly){
     const e=state.selectedBuilding.info;
     const label=UNIT_DEFS[e.type]?UNIT_DEFS[e.type].label:BUILDING_DEFS[e.type].label;
-    info.innerHTML=`<b>${label}</b> (opponent)<br>HP ${Math.round(e.hp)}/${e.maxhp}`;
+    info.innerHTML=`<b>${label}</b> (${e.owner==='wild'?'wild':'opponent'})<br>HP ${Math.round(e.hp)}/${e.maxhp}`;
   } else {
     info.innerHTML='Nothing selected.<br><br>Click a unit or building to see details and orders.';
   }
@@ -1681,8 +2129,7 @@ function tickTrainProgress(){
 function actionBtn(label,sub,fn,disabled,title){
   const btn=document.createElement('button');
   btn.className='actbtn'; btn.disabled=!!disabled;
-  btn.innerHTML=`${label}<small>${sub}</small>`;
-  if(disabled && title) btn.title=title;
+  btn.innerHTML=`${label}<small>${sub}${disabled&&title?' · '+title:''}</small>`;
   btn.onclick=()=>{fn();refreshPanel();};
   return btn;
 }
@@ -1698,6 +2145,13 @@ function refreshHud(){
   document.getElementById('goldStat').textContent=Math.round(state.gold[me]);
   document.getElementById('woodStat').textContent=Math.round(state.wood[me]);
   document.getElementById('popStat').textContent=`${popUsed(me)}/${state.popCap[me]}`;
+  document.getElementById('killStat').textContent=state.kills[me];
+  const raid=document.getElementById('raidStat');
+  if(NET.role===null){
+    const left=Math.max(0,Math.ceil(state.raidAt-state.t));
+    raid.textContent=`Skarn: ${LEVELS[state.level].name} · raid in ${Math.floor(left/60)}:${(left%60).toString().padStart(2,'0')}`;
+    raid.classList.toggle('soon',left<=20);
+  } else raid.textContent='';
   const m=Math.floor(state.t/60), s=Math.floor(state.t%60);
   document.getElementById('clock').textContent=`${m}:${s.toString().padStart(2,'0')}`;
 }
@@ -1707,9 +2161,16 @@ let last=performance.now();
 function frame(now){
   const dt=Math.min(0.05,(now-last)/1000); last=now;
   if(state.started){
-    updateCamera(dt);
-    if(NET.role!=='guest') simulateTick(dt);
-    checkThreatAlert(dt);
+    if(state.ping) state.ping.t+=dt;
+    if(!state.paused){
+      updateCamera(dt);
+      if(NET.role!=='guest') simulateTick(dt);
+      else { // between the host's once-a-second snapshots, keep the missile and the cloud moving
+        if(state.nuke) state.nuke.t=Math.min(NUKE_FLY,state.nuke.t+dt);
+        if(state.boom) state.boom.t+=dt;
+      }
+      checkThreatAlert(dt);
+    }
     render();
     refreshHud();
     tickTrainProgress();
@@ -1730,15 +2191,16 @@ requestAnimationFrame(frame);
 // ---------- Mode selection / connection flow ----------
 async function unlockAudio(){ try{ await Tone.start(); Audio.start(); }catch(e){} }
 function showPanel(id){
-  ['modeChoice','hostSetup','joinSetup','scoresBrowse'].forEach(p=>document.getElementById(p).classList.add('hidden'));
+  ['modeChoice','diffChoice','hostSetup','joinSetup','scoresBrowse'].forEach(p=>document.getElementById(p).classList.add('hidden'));
   document.getElementById(id).classList.remove('hidden');
 }
 function beginLocalWorld(){
+  resetMatch();
   setupWorld(state.round);
   const myHall=ownerHalls(MY_OWNER())[0];
   camera.x=clamp(myHall.x-VW/2,0,WORLD_W-VW); camera.y=clamp(myHall.y-VH/2,0,WORLD_H-VH);
   state.started=true;
-  refreshPanel();
+  refreshPanel(); refreshSaveButtons();
 }
 function randomPartyCode(){
   const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no O/0/I/1, easy to read aloud
@@ -1750,12 +2212,18 @@ function randomPartyCode(){
   if(NET.available()){ el.textContent='network link: ONLINE — manual code and party code both available'; }
   else { el.textContent='network link: manual code only here (party code needs Claude\'s chat interface)'; el.classList.add('off'); }
 })();
-document.getElementById('spBtn').addEventListener('click', async ()=>{
-  await unlockAudio();
+refreshSaveButtons();
+document.getElementById('spBtn').addEventListener('click',()=>showPanel('diffChoice'));
+document.getElementById('diffBack').addEventListener('click',()=>showPanel('modeChoice'));
+document.querySelectorAll('#diffChoice button').forEach(b=>b.addEventListener('click',()=>{
+  unlockAudio();
   NET.role=null;
+  state.level=+b.dataset.level;
   document.getElementById('startgate').style.display='none';
   beginLocalWorld();
-});
+  showHowto(true);
+}));
+document.getElementById('loadStartBtn').addEventListener('click',()=>{ unlockAudio(); NET.role=null; loadGame(); });
 
 // ---- Host flow: two tabs, Manual Code (WebRTC) and Party Code (storage relay) ----
 async function startHostManualFlow(){
